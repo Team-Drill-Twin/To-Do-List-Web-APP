@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>To-Do Lists</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:600px;margin:auto;padding:16px}
+input,button{font:inherit;padding:8px;margin:2px}
+form,li,header{display:flex;align-items:center;gap:4px}
+input:not([type=checkbox]){flex:1;min-width:0}
+ul{padding:0}li span{flex:1;overflow-wrap:anywhere}.done span{text-decoration:line-through;opacity:.55}
+section{border:1px solid #bbb;border-radius:8px;padding:8px;margin:12px 0}h2{flex:1;font-size:1.1rem;overflow-wrap:anywhere}
+#error{color:#b00020}
+</style>
+<h1>To-Do Lists</h1><p id="error" role="alert"></p><main id="app"></main>
+<script>
+const app=document.getElementById('app'),err=document.getElementById('error');
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+async function call(method,url,body){
+  err.textContent='';
+  try{
+    const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+    const d=await r.json();
+    if(r.ok)return d;
+    if(r.status==401&&location.pathname!='/login')location.href='/login';
+    err.textContent=d.error;
+  }catch{err.textContent='Cannot reach the server. Try again.'}
+}
+const btn=(label,fn)=>el('button',{type:'button',textContent:label,onclick:fn});
+function adder(placeholder,fn){
+  const i=el('input',{placeholder,ariaLabel:placeholder,maxLength:500});
+  return el('form',{onsubmit:e=>{e.preventDefault();fn(i.value)}},i,el('button',{textContent:'Add'}));
+}
+async function change(method,url,body){if(await call(method,url,body))load()}
+function rename(url,key,old){const v=prompt('New text',old);if(v!==null)change('PATCH',url,{[key]:v})}
+async function load(){
+  const lists=await call('GET','/api/lists');if(!lists)return;
+  app.replaceChildren(
+    adder('New list name',name=>change('POST','/api/lists',{name})),
+    ...(lists.length?[]:[el('p',{textContent:'No lists yet. Name one above to start.'})]),
+    ...lists.map(l=>{const u='/api/lists/'+l.id;return el('section',{},
+      el('header',{},el('h2',{textContent:`${l.name} (${l.items.filter(i=>!i.done).length} open)`}),
+        btn('Rename',()=>rename(u,'name',l.name)),
+        btn('Delete',()=>{if(confirm(`Delete "${l.name}" and all its items?`))change('DELETE',u)})),
+      el('ul',{},...l.items.map(i=>{const iu='/api/items/'+i.id;return el('li',{className:i.done?'done':''},
+        el('input',{type:'checkbox',checked:i.done,ariaLabel:'Done: '+i.text,onchange:e=>change('PATCH',iu,{done:e.target.checked})}),
+        el('span',{textContent:i.text}),btn('Edit',()=>rename(iu,'text',i.text)),btn('Delete',()=>change('DELETE',iu)))})),
+      adder('New item',text=>change('POST',u+'/items',{text})))}));
+}
+load();
+</script></html>
