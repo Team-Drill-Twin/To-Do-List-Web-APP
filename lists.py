@@ -1,22 +1,19 @@
 """Lists and items only. It has NO login: your login code must supply the user's id (uid).
-db is an open sqlite3 connection. Never take uid from anything the browser sends."""
+conn is an open MySQL 8 connection. Never take uid from anything the browser sends."""
 import re
-import sqlite3
 
 
-def connect(path):
-    """Open every connection with this: SQLite forgets foreign_keys on each new one."""
-    db = sqlite3.connect(path)
-    db.execute("PRAGMA foreign_keys=ON")
-    return db
-
-
-def init(db):
-    db.execute("CREATE TABLE IF NOT EXISTS lists (id INTEGER PRIMARY KEY AUTOINCREMENT,"
-               " user_id INTEGER NOT NULL, name TEXT NOT NULL)")
-    db.execute("CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY AUTOINCREMENT,"
-               " list_id INTEGER NOT NULL REFERENCES lists(id) ON DELETE CASCADE,"
-               " body TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0)")
+def init(conn):
+    """Creates the tables if missing. conn is a PyMySQL or mysql-connector connection."""
+    db = _DB(conn)
+    db.q("CREATE TABLE IF NOT EXISTS lists (id INT AUTO_INCREMENT PRIMARY KEY,"
+         " user_id INT NOT NULL, name VARCHAR(500) NOT NULL)"
+         " ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")
+    db.q("CREATE TABLE IF NOT EXISTS items (id INT AUTO_INCREMENT PRIMARY KEY,"
+         " list_id INT NOT NULL, body VARCHAR(500) NOT NULL, done TINYINT NOT NULL DEFAULT 0,"
+         " FOREIGN KEY (list_id) REFERENCES lists(id) ON DELETE CASCADE)"
+         " ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")
+    conn.commit()
 
 
 class _DB:
@@ -24,7 +21,12 @@ class _DB:
         self.c = c
 
     def q(self, sql, *args):
-        return self.c.execute(sql, args).fetchall()
+        cur = self.c.cursor()
+        try:
+            cur.execute(sql.replace("?", "%s"), args)
+            return cur.fetchall() if cur.description else []
+        finally:
+            cur.close()
 
 
 class Fail(Exception):
@@ -78,7 +80,7 @@ def handle(conn, uid, method, path, data):
     elif sub:
         raise Fail(404, "Not found")
     elif method == "DELETE":
-        if kind == "lists":  # does not rely on the foreign_keys setting
+        if kind == "lists":
             db.q("DELETE FROM items WHERE list_id=?", oid)
         db.q(f"DELETE FROM {kind} WHERE id=?", oid)
     elif method == "PATCH" and kind == "lists":
