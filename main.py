@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 from auth.routes import router as auth_router
 from lists.routes import router as lists_router
@@ -13,7 +14,8 @@ from reminders.worker import router as scheduler_router
 from notifications.routes import router as notifications_router
 
 app = FastAPI(title="ATF To-Do List API", version="1.0.0")
-FRONTEND = Path(__file__).resolve().parent / "public" / "index.html"
+FRONTEND_DIR = Path(__file__).resolve().parent / "frontend" / "dist"
+FRONTEND = FRONTEND_DIR / "index.html"
 
 @app.middleware("http")
 async def protect_cookie_writes(request: Request, call_next):
@@ -43,13 +45,29 @@ async def handle_validation(request: Request, exc: RequestValidationError):
 def health():
     return {'status':'ok','message':'ATF To-Do API is running'}
 
-@app.get('/')
-def homepage():
-    return FileResponse(FRONTEND, media_type='text/html')
+# Serve the React production assets.
+app.mount('/assets', StaticFiles(directory=FRONTEND_DIR / 'assets'), name='frontend-assets')
 
+@app.get('/favicon.svg')
+def favicon():
+    return FileResponse(FRONTEND_DIR / 'favicon.svg')
+
+@app.get('/')
 @app.get('/login')
-def login_page():
+def homepage():
     return FileResponse(FRONTEND, media_type='text/html')
 
 for r in (auth_router,lists_router,tasks_router,items_router,reminders_router,notifications_router,scheduler_router):
     app.include_router(r)
+
+# React Router fallback: support direct visits and browser refreshes.
+@app.get('/{full_path:path}')
+def frontend_fallback(full_path: str):
+    if full_path.startswith('api/'):
+        raise HTTPException(status_code=404, detail='API endpoint not found')
+
+    requested_file = FRONTEND_DIR / full_path
+    if requested_file.is_file():
+        return FileResponse(requested_file)
+
+    return FileResponse(FRONTEND, media_type='text/html')
