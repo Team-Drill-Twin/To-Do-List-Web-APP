@@ -12,8 +12,16 @@ from tasks.compat import router as items_router
 from reminders.routes import router as reminders_router
 from reminders.worker import router as scheduler_router
 from notifications.routes import router as notifications_router
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="ATF To-Do List API", version="1.0.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://to-do-list-azure-six-59.vercel.app"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 FRONTEND_DIR = Path(__file__).resolve().parent / "frontend" / "dist"
 FRONTEND = FRONTEND_DIR / "index.html"
 
