@@ -19,11 +19,7 @@ def process_reminders(x_cron_secret:str|None=Header(default=None)):
     if not secret or not x_cron_secret or not secrets.compare_digest(secret,x_cron_secret):
         received = x_cron_secret or ""
         print(
-            "CRON AUTH CHECK: expected_len=%s expected_fp=%s received_len=%s received_fp=%s",
-            len(secret),
-            hashlib.sha256(secret.encode()).hexdigest()[:12] if secret else "EMPTY",
-            len(received),
-            hashlib.sha256(received.encode()).hexdigest()[:12] if received else "EMPTY",
+            f"CRON AUTH CHECK: expected_len={len(secret)} expected_fp={hashlib.sha256(secret.encode()).hexdigest()[:12] if secret else 'EMPTY'} received_len={len(received)} received_fp={hashlib.sha256(received.encode()).hexdigest()[:12] if received else 'EMPTY'}",
         )
         raise HTTPException(401,'Unauthorized scheduler')
     processed=0
