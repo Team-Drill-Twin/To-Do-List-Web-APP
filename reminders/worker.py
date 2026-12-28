@@ -18,7 +18,7 @@ def process_reminders(x_cron_secret:str|None=Header(default=None)):
     secret=os.getenv('CRON_SECRET','')
     if not secret or not x_cron_secret or not secrets.compare_digest(secret,x_cron_secret):
         received = x_cron_secret or ""
-        logging.warning(
+        print(
             "CRON AUTH CHECK: expected_len=%s expected_fp=%s received_len=%s received_fp=%s",
             len(secret),
             hashlib.sha256(secret.encode()).hexdigest()[:12] if secret else "EMPTY",
