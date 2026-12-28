@@ -66,10 +66,11 @@ src/
 
 The page and the API must share one origin. The session cookie is `SameSite=Strict`, the backend rejects writes from other origins, and it sends no CORS headers.
 
-1. Build with `npm run build` and serve `dist/` over HTTPS.
-2. Forward `/api/*` on that same address to the backend.
-3. Serve `index.html` for every other path that isn't a file, so refreshing a page such as `/tasks` works.
-4. On the backend, set `APP_ENV=production` and `APP_ORIGIN` to the public address, without a trailing slash.
+For Vercel, set the project's **Root Directory** to `frontend`. The included `vercel.json` sets the build command to `npm run build`, the output directory to `dist`, and rewrites application routes to `index.html` so React Router paths work on refresh.
+
+Set `VITE_API_BASE_URL` in the Vercel project's environment variables; Vite embeds `VITE_` variables in the public frontend bundle, so this value must never contain a password, secret key, or private credential. Leave it empty (or use a same-origin base URL) when `/api` is routed through the same public origin to FastAPI. The current backend requires this same-origin arrangement for session cookies and writes; pointing this variable directly at a separate backend origin is not supported by its current no-CORS, `SameSite=Strict` setup.
+
+On the backend, set `APP_ENV=production` and `APP_ORIGIN` to the public frontend address, without a trailing slash. Ensure `/api/*` at that same origin reaches FastAPI; the SPA fallback only serves frontend routes and does not proxy API requests.
 
 ## Known limitations
 
