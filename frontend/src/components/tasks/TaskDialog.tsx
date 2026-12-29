@@ -155,7 +155,7 @@ export function TaskDialog({ task, defaultListId, onClose, onAction }: TaskDialo
             {PRIORITIES.map((option) => (
               <label
                 key={option}
-                className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-field text-sm font-medium has-checked:border-blue has-checked:bg-blue-soft has-checked:text-link has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue"
+                className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-field text-sm font-medium has-checked:border-blue has-checked:bg-blue-soft has-checked:text-link has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-link"
               >
                 <input
                   type="radio"
@@ -177,7 +177,7 @@ export function TaskDialog({ task, defaultListId, onClose, onAction }: TaskDialo
           <div className="flex flex-wrap gap-2 border-t border-line pt-4 sm:hidden">
             {!task.is_completed && (
               <Button variant="ghost" icon={AlarmClockPlus} onClick={() => onAction('remind')}>
-                Add reminder
+                New reminder
               </Button>
             )}
             <Button

@@ -20,7 +20,7 @@ export function AuthLayout({ title, intro, footer, children }: AuthLayoutProps) 
     <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-navy lg:grid-cols-[1.1fr_1fr] lg:grid-rows-1">
       <aside className="on-navy relative flex flex-col overflow-hidden px-6 py-6 text-white lg:p-14">
         <Logo />
-        {/* The logo's twin ticks, drawn at the scale of the panel. */}
+        {/* The logo's ticks, drawn at the scale of the panel. */}
         <svg
           viewBox="0 0 28 20"
           fill="none"

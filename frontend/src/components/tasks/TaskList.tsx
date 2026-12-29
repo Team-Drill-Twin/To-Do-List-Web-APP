@@ -4,8 +4,8 @@ import { useDeleteTask } from '../../hooks/useTasks'
 import type { Task } from '../../types'
 import { ConfirmDialog } from '../common/ConfirmDialog'
 import { ReminderDialog } from '../reminders/ReminderDialog'
-import { TaskDialog } from './TaskDialog'
 import { SortableTasks } from './SortableTasks'
+import { TaskDialog } from './TaskDialog'
 import { TaskRow, type TaskAction } from './TaskRow'
 
 interface TaskListProps {

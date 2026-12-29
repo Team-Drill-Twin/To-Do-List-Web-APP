@@ -39,7 +39,7 @@ function ListCard({ list }: { list: TaskList }) {
           <li className="text-muted">and {open - preview.length} more</li>
         )}
         {total === 0 && <li className="text-muted">Nothing here yet.</li>}
-        {total > 0 && open === 0 && <li className="text-done">Everything’s done.</li>}
+        {total > 0 && open === 0 && <li className="text-done">Everything’s completed.</li>}
       </ul>
       <ProgressBar percent={percent} label={`${list.name} progress`} />
       <p className="mt-2 text-sm text-muted tabular-nums">
@@ -74,7 +74,7 @@ export function ListsPage() {
             message="Tasks live in lists. Make one for whatever you’re working on now."
           >
             <Button icon={Plus} onClick={newList}>
-              Create a list
+              New list
             </Button>
           </EmptyState>
         </Panel>

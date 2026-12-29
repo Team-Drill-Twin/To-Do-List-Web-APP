@@ -32,7 +32,7 @@ export function RegisterPage() {
 
   return (
     <AuthLayout
-      title="Create an account"
+      title="Create account"
       intro="All you need is an email and a password."
       footer={
         <>

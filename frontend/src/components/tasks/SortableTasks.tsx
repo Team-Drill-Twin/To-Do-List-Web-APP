@@ -48,7 +48,7 @@ function SortableRow({ task, now, onAction }: RowProps) {
           {...attributes}
           {...listeners}
           aria-label={`Move ${task.description}`}
-          title="Drag to reorder"
+          title="Move task"
           className="grid h-11 w-7 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-muted hover:text-ink active:cursor-grabbing"
         >
           <GripVertical className="size-4" aria-hidden />

@@ -5,7 +5,7 @@ const VARIANTS = {
   primary: 'bg-blue text-white hover:bg-blue-strong',
   secondary: 'border border-line bg-panel text-ink hover:border-field',
   ghost: 'text-muted hover:bg-blue-soft hover:text-ink',
-  danger: 'bg-danger text-white hover:bg-[#a81a3b]',
+  danger: 'bg-danger text-white hover:bg-danger-strong',
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

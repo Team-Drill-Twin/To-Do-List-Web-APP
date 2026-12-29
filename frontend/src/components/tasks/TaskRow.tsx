@@ -15,7 +15,7 @@ interface TaskRowProps {
   /** Omitted where the list is already obvious from the page. */
   listName?: string
   onAction: (action: TaskAction, task: Task) => void
-  /** Set when the row can be dragged. */
+  /** Fills the space before the checkbox in lists that can be reordered. */
   dragHandle?: ReactNode
   dragging?: boolean
   ref?: Ref<HTMLLIElement>
@@ -100,15 +100,22 @@ export function TaskRow({
         {!done && (
           <IconButton
             icon={AlarmClockPlus}
-            label="Add reminder"
+            label={`New reminder for ${task.description}`}
+            title="New reminder"
             className="hidden sm:grid"
             onClick={() => onAction('remind', task)}
           />
         )}
-        <IconButton icon={Pencil} label="Edit task" onClick={() => onAction('edit', task)} />
+        <IconButton
+          icon={Pencil}
+          label={`Edit ${task.description}`}
+          title="Edit task"
+          onClick={() => onAction('edit', task)}
+        />
         <IconButton
           icon={Trash2}
-          label="Delete task"
+          label={`Delete ${task.description}`}
+          title="Delete task"
           danger
           className="hidden sm:grid"
           onClick={() => onAction('delete', task)}

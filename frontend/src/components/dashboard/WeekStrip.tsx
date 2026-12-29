@@ -3,7 +3,7 @@ import type { Priority, Task } from '../../types'
 import { addDays, dayOffset, parseUtc } from '../../utils/dates'
 import { scheduledTasks } from '../../utils/tasks'
 
-const PIP: Record<Priority, string> = { low: 'bg-low', medium: 'bg-[#e0902a]', high: 'bg-high' }
+const PIP: Record<Priority, string> = { low: 'bg-low', medium: 'bg-medium', high: 'bg-high' }
 const MAX_PIPS = 6
 
 /** The next seven days, with one mark per open task due that day. */

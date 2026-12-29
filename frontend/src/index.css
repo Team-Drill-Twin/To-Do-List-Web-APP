@@ -10,6 +10,7 @@
   --color-navy-raised: #15204a;
   --color-navy-line: #2a3767;
   --color-navy-text: #b4bfe0;
+  --color-navy-alert: #ff9bb0;
 
   --color-canvas: #f2f4fb;
   --color-panel: #ffffff;
@@ -20,11 +21,13 @@
 
   --color-blue: #2f5bff;
   --color-blue-strong: #1f45d6;
+  --color-blue-light: #6b8fff;
   --color-blue-soft: #e8edff;
   --color-link: #1f45d6;
   --color-cyan: #38c6f4;
 
   --color-danger: #c8234a;
+  --color-danger-strong: #a81a3b;
   --color-high: #c8234a;
   --color-high-soft: #fdebef;
   --color-medium: #a85a05;

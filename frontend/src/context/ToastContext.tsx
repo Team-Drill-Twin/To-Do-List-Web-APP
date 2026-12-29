@@ -60,7 +60,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             {tone === 'success' ? (
               <CircleCheck className="size-5 shrink-0 text-cyan" aria-hidden />
             ) : (
-              <CircleAlert className="size-5 shrink-0 text-[#ff8da3]" aria-hidden />
+              <CircleAlert className="size-5 shrink-0 text-navy-alert" aria-hidden />
             )}
             <span className="min-w-0 py-2 wrap-anywhere">{message}</span>
             <button

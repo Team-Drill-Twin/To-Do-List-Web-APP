@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { readPreference, writePreference } from '../utils/storage'
+import { preferenceKey, readPreference, writePreference } from '../utils/storage'
 
 export type Theme = 'system' | 'light' | 'dark'
 
@@ -21,7 +21,7 @@ function apply() {
 
 systemDark.addEventListener('change', apply)
 window.addEventListener('storage', (event) => {
-  if (event.key !== 'drill-twin:theme') return
+  if (event.key !== preferenceKey('theme')) return
   theme = parse(event.newValue)
   apply()
 })

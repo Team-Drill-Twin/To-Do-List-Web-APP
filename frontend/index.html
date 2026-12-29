@@ -4,13 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b1430" />
-    <meta name="description" content="Drill Twin keeps your lists, tasks and deadlines in one place." />
+    <meta name="description" content="To-Do List keeps your lists, tasks and deadlines in one place." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
       // Runs before the first paint so a dark page never flashes white.
       // The app takes over in src/hooks/useTheme.ts.
       try {
-        var theme = localStorage.getItem('drill-twin:theme')
+        var theme = localStorage.getItem('todo-list:theme')
       } catch {}
       document.documentElement.dataset.theme =
         theme === 'dark' || theme === 'light'
@@ -19,7 +19,7 @@
             ? 'dark'
             : 'light'
     </script>
-    <title>Drill Twin</title>
+    <title>To-Do List</title>
   </head>
   <body>
     <div id="root"></div>

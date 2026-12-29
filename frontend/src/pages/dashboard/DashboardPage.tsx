@@ -53,7 +53,7 @@ function ListOverview() {
     return (
       <EmptyState icon={Rows3} title="No lists yet" message="Make one to start adding tasks.">
         <Button icon={Plus} onClick={newList}>
-          Create a list
+          New list
         </Button>
       </EmptyState>
     )
