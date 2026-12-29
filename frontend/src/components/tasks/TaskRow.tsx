@@ -1,4 +1,5 @@
 import { AlarmClockPlus, Pencil, Trash2 } from 'lucide-react'
+import type { CSSProperties, ReactNode, Ref } from 'react'
 import { Link } from 'react-router'
 import { useToggleTask } from '../../hooks/useTasks'
 import type { Task } from '../../types'
@@ -14,14 +15,35 @@ interface TaskRowProps {
   /** Omitted where the list is already obvious from the page. */
   listName?: string
   onAction: (action: TaskAction, task: Task) => void
+  /** Set when the row can be dragged. */
+  dragHandle?: ReactNode
+  dragging?: boolean
+  ref?: Ref<HTMLLIElement>
+  style?: CSSProperties
 }
 
-export function TaskRow({ task, now, listName, onAction }: TaskRowProps) {
+export function TaskRow({
+  task,
+  now,
+  listName,
+  onAction,
+  dragHandle,
+  dragging = false,
+  ref,
+  style,
+}: TaskRowProps) {
   const toggle = useToggleTask()
   const done = task.is_completed
 
   return (
-    <li className="group flex items-start gap-1 border-b border-line py-2 pr-2 pl-1 transition-colors last:border-0 hover:bg-canvas/60 sm:items-center sm:pr-3 sm:pl-2">
+    <li
+      ref={ref}
+      style={style}
+      className={`flex items-start gap-1 border-b border-line py-2 pr-2 pl-1 last:border-0 sm:items-center sm:pr-3 sm:pl-2 ${
+        dragging ? 'relative z-10 rounded-xl bg-panel shadow-float' : 'hover:bg-canvas/60'
+      }`}
+    >
+      {dragHandle}
       <button
         type="button"
         role="checkbox"
@@ -34,7 +56,7 @@ export function TaskRow({ task, now, listName, onAction }: TaskRowProps) {
         <span
           className={`grid size-[22px] place-items-center rounded-full border-2 transition-colors ${
             done
-              ? 'border-done bg-done text-white'
+              ? 'border-done bg-done text-panel'
               : 'border-field text-transparent group-hover/check:border-done group-hover/check:text-done'
           }`}
         >
@@ -66,7 +88,7 @@ export function TaskRow({ task, now, listName, onAction }: TaskRowProps) {
           {listName && (
             <Link
               to={`/lists/${task.list_id}`}
-              className="max-w-48 truncate text-sm text-muted underline-offset-4 hover:text-blue-strong hover:underline"
+              className="max-w-48 truncate text-sm text-muted underline-offset-4 hover:text-link hover:underline"
             >
               {listName}
             </Link>
