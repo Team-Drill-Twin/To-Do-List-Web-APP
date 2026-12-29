@@ -1,49 +1,99 @@
-"""Trigger from trusted external scheduler via POST /api/internal/process-reminders.
+"""Reminder processing and in-process background scheduler."""
 
-Processes up to 100 due reminders per call, using a MySQL 8 row lock so
-concurrent scheduler calls cannot send the same reminder twice.
-Creates IN-APP notifications. This does not push to a closed browser.
-"""
-import os
-import secrets
-import hashlib
+import asyncio
 import logging
-from fastapi import APIRouter, Header, HTTPException
+from contextlib import asynccontextmanager
+
+from fastapi import APIRouter
 from database.connection import database
 
-router=APIRouter(tags=['Internal'])
+logger = logging.getLogger(__name__)
 
-@router.post('/api/internal/process-reminders')
-def process_reminders(x_cron_secret:str|None=Header(default=None)):
-    secret=os.getenv('CRON_SECRET','')
-    if not secret or not x_cron_secret or not secrets.compare_digest(secret,x_cron_secret):
-        received = x_cron_secret or ""
-        print(
-            f"CRON AUTH CHECK: expected_len={len(secret)} expected_fp={hashlib.sha256(secret.encode()).hexdigest()[:12] if secret else 'EMPTY'} received_len={len(received)} received_fp={hashlib.sha256(received.encode()).hexdigest()[:12] if received else 'EMPTY'}",
-        )
-        raise HTTPException(401,'Unauthorized scheduler')
-    processed=0
-    cancelled=0
+router = APIRouter(tags=["Internal"])
+
+
+def process_reminders():
+    """Create notifications for due reminders."""
+    processed = 0
+    cancelled = 0
+
     with database() as conn:
-        cur=conn.cursor(dictionary=True)
+        cur = conn.cursor(dictionary=True)
         try:
-            cur.execute("""SELECT r.reminder_id,r.task_id,t.description,t.is_completed,l.user_id
-                           FROM reminders r
-                           JOIN tasks t ON t.task_id=r.task_id
-                           JOIN lists l ON l.list_id=t.list_id
-                           WHERE r.status='pending' AND r.remind_at <= UTC_TIMESTAMP()
-                           ORDER BY r.remind_at LIMIT 100 FOR UPDATE SKIP LOCKED""")
-            due=cur.fetchall()
+            cur.execute("""
+                SELECT r.reminder_id, r.task_id, t.description,
+                       t.is_completed, l.user_id
+                FROM reminders r
+                JOIN tasks t ON t.task_id = r.task_id
+                JOIN lists l ON l.list_id = t.list_id
+                WHERE r.status = 'pending'
+                  AND r.remind_at <= UTC_TIMESTAMP()
+                ORDER BY r.remind_at
+                LIMIT 100
+                FOR UPDATE SKIP LOCKED
+            """)
+
+            due = cur.fetchall()
+
             for row in due:
-                if row['is_completed']:
-                    cur.execute("UPDATE reminders SET status='cancelled' WHERE reminder_id=%s",(row['reminder_id'],))
-                    cancelled+=1
+                if row["is_completed"]:
+                    cur.execute(
+                        "UPDATE reminders SET status='cancelled' WHERE reminder_id=%s",
+                        (row["reminder_id"],)
+                    )
+                    cancelled += 1
                     continue
-                cur.execute("""INSERT INTO notifications (user_id,reminder_id,message)
-                               VALUES (%s,%s,%s)""",
-                            (row['user_id'],row['reminder_id'],f"Reminder: {row['description']}"))
-                cur.execute("UPDATE reminders SET status='sent' WHERE reminder_id=%s",(row['reminder_id'],))
-                processed+=1
-        finally:cur.close()
-    return {'notifications_created':processed,'reminders_cancelled':cancelled,
-            'note':'Run repeatedly if more than 100 reminders are due'}
+
+                cur.execute("""
+                    INSERT INTO notifications (user_id, reminder_id, message)
+                    VALUES (%s, %s, %s)
+                """, (
+                    row["user_id"],
+                    row["reminder_id"],
+                    f"Reminder: {row['description']}"
+                ))
+
+                cur.execute(
+                    "UPDATE reminders SET status='sent' WHERE reminder_id=%s",
+                    (row["reminder_id"],)
+                )
+                processed += 1
+
+        finally:
+            cur.close()
+
+    return {
+        "notifications_created": processed,
+        "reminders_cancelled": cancelled
+    }
+
+
+async def reminder_scheduler():
+    """Check for due reminders every 60 seconds."""
+    while True:
+        try:
+            result = await asyncio.to_thread(process_reminders)
+            if result["notifications_created"] or result["reminders_cancelled"]:
+                logger.info("Reminder processing: %s", result)
+
+        except Exception:
+            logger.exception("Background reminder processing failed")
+
+        await asyncio.sleep(60)
+
+
+@asynccontextmanager
+async def scheduler_lifespan(app):
+    """Start and stop the background reminder worker."""
+    task = asyncio.create_task(reminder_scheduler())
+    logger.info("Background reminder scheduler started.")
+
+    try:
+        yield
+    finally:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+        logger.info("Background reminder scheduler stopped.")
