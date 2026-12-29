@@ -34,7 +34,7 @@ export function DueInput({ value, onChange }: DueInputProps) {
             key={label}
             type="button"
             onClick={() => onChange(toInputValue(duePreset(days, now)))}
-            className="min-h-9 rounded-md bg-blue-soft px-3 text-sm font-medium text-blue-strong hover:bg-line"
+            className="min-h-9 rounded-md bg-blue-soft px-3 text-sm font-medium text-link hover:bg-line"
           >
             {label}
           </button>

@@ -40,7 +40,7 @@ export function RegisterPage() {
           <Link
             to="/login"
             state={location.state}
-            className="font-semibold text-blue-strong underline underline-offset-4"
+            className="font-semibold text-link underline underline-offset-4"
           >
             Log in
           </Link>

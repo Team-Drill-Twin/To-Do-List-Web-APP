@@ -6,8 +6,10 @@ import {
   LayoutDashboard,
   ListChecks,
   LogOut,
+  Moon,
   Plus,
   Rows3,
+  Sun,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -16,10 +18,12 @@ import { useAuth } from '../../context/AuthContext'
 import { ComposerProvider, useComposer } from '../../context/ComposerContext'
 import { useToast } from '../../context/ToastContext'
 import { useLists } from '../../hooks/useLists'
+import { useTheme } from '../../hooks/useTheme'
 import { useNotifications } from '../../hooks/useNotifications'
 import { Button } from '../common/Button'
 import { Dialog } from '../common/Dialog'
 import { Logo } from '../common/Logo'
+import { ThemePicker } from './ThemePicker'
 
 interface Destination {
   to: string
@@ -85,9 +89,13 @@ function Sidebar() {
   const { data: lists } = useLists()
   const logout = useLogout()
   const unread = useUnreadCount()
+  const { isDark, setTheme } = useTheme()
+  const [accountOpen, setAccountOpen] = useState(false)
+  const themeLabel = isDark ? 'Use light mode' : 'Use dark mode'
+  const ThemeIcon = isDark ? Sun : Moon
 
   return (
-    <aside className="on-navy fixed inset-y-0 left-0 hidden w-64 flex-col bg-navy text-white lg:flex">
+    <aside className="on-navy fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-navy bg-navy text-white lg:flex dark:border-navy-raised">
       <Link to="/" className="mx-4 mt-5 mb-7 self-start rounded-md px-2 py-1">
         <Logo />
       </Link>
@@ -134,21 +142,37 @@ function Sidebar() {
           ))}
         </ul>
       </nav>
-      <div className="flex items-center gap-2 border-t border-navy-line p-3 pl-6">
-        <span className="min-w-0 flex-1 truncate text-sm text-navy-text" title={user?.email}>
+      <div className="flex items-center border-t border-navy-line p-3">
+        <button
+          type="button"
+          onClick={() => setAccountOpen(true)}
+          aria-label="Account"
+          title={user?.email}
+          className="min-h-10 min-w-0 flex-1 truncate rounded-lg px-3 text-left text-sm text-navy-text hover:bg-navy-raised hover:text-white"
+        >
           {user?.email}
-        </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setTheme(isDark ? 'light' : 'dark')}
+          aria-label={themeLabel}
+          title={themeLabel}
+          className="grid size-10 shrink-0 place-items-center rounded-lg text-navy-text hover:bg-navy-raised hover:text-white"
+        >
+          <ThemeIcon className="size-[18px]" aria-hidden />
+        </button>
         <button
           type="button"
           onClick={logout.run}
           disabled={logout.busy}
           aria-label="Log out"
           title="Log out"
-          className="grid size-10 place-items-center rounded-lg text-navy-text hover:bg-navy-raised hover:text-white disabled:opacity-50"
+          className="grid size-10 shrink-0 place-items-center rounded-lg text-navy-text hover:bg-navy-raised hover:text-white disabled:opacity-50"
         >
           <LogOut className="size-[18px]" aria-hidden />
         </button>
       </div>
+      {accountOpen && <AccountDialog onClose={() => setAccountOpen(false)} />}
     </aside>
   )
 }
@@ -160,6 +184,7 @@ function AccountDialog({ onClose }: { onClose: () => void }) {
     <Dialog title="Account" onClose={onClose} busy={logout.busy}>
       <p className="text-sm text-muted">Logged in as</p>
       <p className="font-semibold wrap-anywhere">{user?.email}</p>
+      <ThemePicker />
       <Button
         variant="secondary"
         icon={LogOut}
@@ -217,7 +242,7 @@ function TabLink({ to, label, icon: Icon }: Destination) {
     <NavLink
       to={to}
       end={to === '/'}
-      className="flex min-h-15 flex-col items-center justify-center gap-1 text-xs font-medium text-muted aria-[current=page]:text-blue-strong"
+      className="flex min-h-15 flex-col items-center justify-center gap-1 text-xs font-medium text-muted aria-[current=page]:text-link"
     >
       <Icon className="size-5" aria-hidden />
       {label}

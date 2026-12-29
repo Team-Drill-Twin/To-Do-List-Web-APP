@@ -32,7 +32,7 @@ function Section({ title, link, children }: SectionProps) {
         {link && (
           <Link
             to={link.to}
-            className="text-sm font-semibold text-blue-strong underline-offset-4 hover:underline"
+            className="text-sm font-semibold text-link underline-offset-4 hover:underline"
           >
             {link.label}
           </Link>
