@@ -7,15 +7,17 @@ The web client for the Team Drill Twin to-do list application. It talks to the t
 - Registration, login, logout and sessions that survive a refresh
 - Lists: create, rename, delete, open counts and progress
 - Tasks: create, edit, complete, reopen, delete, priorities, due dates, search, filters and sorting
+- Drag-and-drop ordering inside a list, by mouse, touch or keyboard
+- Light and dark themes that follow the device unless you pick one
 - A dashboard, and an Upcoming page that groups open tasks by day
 - Reminders and in-app notifications
 - Separate layouts for desktop, and for tablets and phones
 
-Built with React, TypeScript, Vite, Tailwind CSS, React Router, Axios, TanStack Query and Lucide icons.
+Built with React, TypeScript, Vite, Tailwind CSS, React Router, Axios, TanStack Query, dnd kit and Lucide icons.
 
 ## Run it locally
 
-You need Node.js 22.12 or newer, and the backend running. The backend is currently on the `database` branch; its README covers the MySQL setup. It listens on port 8000 by default.
+You need Node.js 22.12 or newer, and the backend running. The backend is in the repository root; its README covers the MySQL setup. It listens on port 8000 by default.
 
 ```bash
 cd frontend
@@ -60,6 +62,8 @@ src/
 
 - The session lives in the backend's HttpOnly cookie. The app never reads or stores a token; it asks `GET /api/auth/me` who is signed in.
 - Any 401 clears cached data and returns to the login page, then back to the same page after logging in.
+- The theme and each list's drag order are saved in `localStorage` through `utils/storage.ts`. Nothing about the session is.
+- Colours are CSS variables in `index.css`, with the dark values in one block.
 - The API returns UTC times without an offset. `utils/dates.ts` is the only place that converts them.
 
 ## Deployment
@@ -77,6 +81,7 @@ On the backend, set `APP_ENV=production` and `APP_ORIGIN` to the public frontend
 These come from the current API:
 
 - A task can't move to another list, because `PATCH /api/tasks/{id}` doesn't accept `list_id`.
-- Reminders become notifications only when something calls the backend's `/api/internal/process-reminders` endpoint on a schedule. There are no emails, sounds or push alerts.
+- The order you drag tasks into is saved in that browser only, because the API has no position field.
+- Reminders become in-app notifications when the backend's scheduler runs, once a minute. There are no emails, sounds or push alerts.
 - Deleting a reminder marks it as cancelled, so it stays in the history.
 - There is no password reset, email verification or display name.

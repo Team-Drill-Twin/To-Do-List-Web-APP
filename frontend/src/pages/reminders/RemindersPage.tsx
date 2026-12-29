@@ -17,7 +17,7 @@ function statusLabel(reminder: Reminder, now: Date): { text: string; tone: strin
   if (reminder.status === 'cancelled') return { text: 'Cancelled', tone: 'bg-canvas text-muted' }
   return parseUtc(reminder.remind_at) <= now
     ? { text: 'Waiting for the server', tone: 'bg-medium-soft text-medium' }
-    : { text: 'Scheduled', tone: 'bg-blue-soft text-blue-strong' }
+    : { text: 'Scheduled', tone: 'bg-blue-soft text-link' }
 }
 
 interface SectionProps {
@@ -102,10 +102,10 @@ export function RemindersPage() {
       </PageHeader>
 
       <p className="mb-6 flex gap-2.5 rounded-xl bg-blue-soft px-4 py-3 text-sm leading-relaxed">
-        <Info className="mt-0.5 size-4 shrink-0 text-blue-strong" aria-hidden />
+        <Info className="mt-0.5 size-4 shrink-0 text-link" aria-hidden />
         <span>
-          Reminders show up under Notifications here in the app, once the server’s scheduled job has
-          processed them. There are no emails, sounds or push alerts.
+          Reminders show up under Notifications here in the app, within a couple of minutes of the
+          time you set. There are no emails, sounds or push alerts.
         </span>
       </p>
 
