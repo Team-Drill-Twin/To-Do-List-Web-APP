@@ -18,6 +18,9 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     server: { port: 5173, proxy },
     preview: { port: 4173, proxy },
-    test: { environment: 'node', include: ['src/**/*.test.ts'] },
+    test: {
+      environment: 'node',
+      include: ['src/**/*.test.ts', 'api/**/*.test.ts'],
+    },
   }
 })

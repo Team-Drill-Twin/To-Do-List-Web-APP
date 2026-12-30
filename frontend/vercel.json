@@ -3,7 +3,11 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/api/:path*",
+      "destination": "/api/proxy?__api_path=:path*"
+    },
+    {
+      "source": "/:path*",
       "destination": "/"
     }
   ]
