@@ -52,3 +52,6 @@ Deploy a **FastAPI Python project with `main.py` at the project root**. Keep fro
 
 Set `DEMO_EMAIL` and `DEMO_PASSWORD` in your private `.env` (a unique 12+ character demo password), then run `python seed_demo.py` once. It creates a list and both completed and incomplete tasks. Supply the credentials to the reviewers privately. Do not paste them in GitHub or the public README.
 >>>>>>> 3b74af7 (ATF to-do list(warm up exercise))
+
+## Contributors
+This project was developed by a collaborative team. See [CONTRIBUTORS.md](CONTRIBUTORS.md) for contributor names, GitHub profiles, responsibilities, and branch contribution history.
