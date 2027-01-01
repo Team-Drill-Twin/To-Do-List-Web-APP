@@ -1,4 +1,4 @@
-import { forwardApiRequest } from '../src/services/apiProxy'
+import { forwardApiRequest } from '../src/services/apiProxy.js'
 
 export default {
   async fetch(request: Request): Promise<Response> {
