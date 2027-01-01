@@ -32,7 +32,7 @@ export function ListDialog({ list, onClose }: ListDialogProps) {
     if (trimmed === list?.name) return onClose()
     try {
       const id = await saveList.mutateAsync({ id: list?.id, name: trimmed })
-      toast.success(list ? 'List renamed' : 'List created')
+      toast.success(list ? 'List renamed' : 'List added')
       onClose()
       if (!list) void navigate(`/lists/${id}`)
     } catch {
@@ -66,7 +66,7 @@ export function ListDialog({ list, onClose }: ListDialogProps) {
             Cancel
           </Button>
           <Button type="submit" busy={saveList.isPending}>
-            {list ? 'Rename list' : 'Create list'}
+            {list ? 'Rename list' : 'Add list'}
           </Button>
         </div>
       </form>

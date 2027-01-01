@@ -6,8 +6,10 @@ import {
   LayoutDashboard,
   ListChecks,
   LogOut,
+  Moon,
   Plus,
   Rows3,
+  Sun,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -17,9 +19,11 @@ import { ComposerProvider, useComposer } from '../../context/ComposerContext'
 import { useToast } from '../../context/ToastContext'
 import { useLists } from '../../hooks/useLists'
 import { useNotifications } from '../../hooks/useNotifications'
+import { useTheme } from '../../hooks/useTheme'
 import { Button } from '../common/Button'
 import { Dialog } from '../common/Dialog'
 import { Logo } from '../common/Logo'
+import { ThemePicker } from './ThemePicker'
 
 interface Destination {
   to: string
@@ -85,71 +89,93 @@ function Sidebar() {
   const { data: lists } = useLists()
   const logout = useLogout()
   const unread = useUnreadCount()
+  const { isDark, setTheme } = useTheme()
+  const [accountOpen, setAccountOpen] = useState(false)
+  const themeLabel = isDark ? 'Use light mode' : 'Use dark mode'
+  const ThemeIcon = isDark ? Sun : Moon
 
   return (
-    <aside className="on-navy fixed inset-y-0 left-0 hidden w-64 flex-col bg-navy text-white lg:flex">
-      <Link to="/" className="mx-4 mt-5 mb-7 self-start rounded-md px-2 py-1">
-        <Logo />
-      </Link>
-      <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col px-3">
-        <div className="space-y-0.5">
-          {[DASHBOARD, TASKS, LISTS, UPCOMING, REMINDERS].map((item) => (
-            <SidebarLink key={item.to} {...item} />
-          ))}
-          <SidebarLink {...NOTIFICATIONS} badge={unread} />
-        </div>
+    <>
+      <aside className="on-navy fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-navy bg-navy text-white lg:flex dark:border-navy-raised">
+        <Link to="/" className="mx-4 mt-5 mb-7 self-start rounded-md px-2 py-1">
+          <Logo />
+        </Link>
+        <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col px-3">
+          <div className="space-y-0.5">
+            {[DASHBOARD, TASKS, LISTS, UPCOMING, REMINDERS].map((item) => (
+              <SidebarLink key={item.to} {...item} />
+            ))}
+            <SidebarLink {...NOTIFICATIONS} badge={unread} />
+          </div>
 
-        <div className="mt-7 mb-1 flex items-center justify-between pl-3">
-          <h2 className="text-sm font-semibold">Lists</h2>
+          <div className="mt-7 mb-1 flex items-center justify-between pl-3">
+            <h2 className="text-sm font-semibold">Lists</h2>
+            <button
+              type="button"
+              onClick={newList}
+              aria-label="New list"
+              title="New list"
+              className="grid size-9 place-items-center rounded-lg text-navy-text hover:bg-navy-raised hover:text-white"
+            >
+              <Plus className="size-4" aria-hidden />
+            </button>
+          </div>
+          <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto pb-4">
+            {lists?.map((list) => (
+              <li key={list.id}>
+                <NavLink
+                  to={`/lists/${list.id}`}
+                  className={({ isActive }) =>
+                    `flex min-h-9 items-center justify-between gap-3 rounded-lg px-3 text-sm ${
+                      isActive
+                        ? 'bg-navy-raised font-semibold text-white'
+                        : 'text-navy-text hover:bg-navy-raised hover:text-white'
+                    }`
+                  }
+                >
+                  <span className="truncate">{list.name}</span>
+                  <span className="tabular-nums">
+                    {list.items.filter((item) => !item.done).length}
+                    <span className="sr-only"> open</span>
+                  </span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="flex items-center border-t border-navy-line p-3">
           <button
             type="button"
-            onClick={newList}
-            aria-label="New list"
-            title="New list"
-            className="grid size-9 place-items-center rounded-lg text-navy-text hover:bg-navy-raised hover:text-white"
+            onClick={() => setAccountOpen(true)}
+            aria-label="Account"
+            title={user?.email}
+            className="min-h-10 min-w-0 flex-1 truncate rounded-lg px-3 text-left text-sm text-navy-text hover:bg-navy-raised hover:text-white"
           >
-            <Plus className="size-4" aria-hidden />
+            {user?.email}
+          </button>
+          <button
+            type="button"
+            onClick={() => setTheme(isDark ? 'light' : 'dark')}
+            aria-label={themeLabel}
+            title={themeLabel}
+            className="grid size-10 shrink-0 place-items-center rounded-lg text-navy-text hover:bg-navy-raised hover:text-white"
+          >
+            <ThemeIcon className="size-[18px]" aria-hidden />
+          </button>
+          <button
+            type="button"
+            onClick={logout.run}
+            disabled={logout.busy}
+            aria-label="Log out"
+            title="Log out"
+            className="grid size-10 shrink-0 place-items-center rounded-lg text-navy-text hover:bg-navy-raised hover:text-white disabled:opacity-50"
+          >
+            <LogOut className="size-[18px]" aria-hidden />
           </button>
         </div>
-        <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto pb-4">
-          {lists?.map((list) => (
-            <li key={list.id}>
-              <NavLink
-                to={`/lists/${list.id}`}
-                className={({ isActive }) =>
-                  `flex min-h-9 items-center justify-between gap-3 rounded-lg px-3 text-sm ${
-                    isActive
-                      ? 'bg-navy-raised font-semibold text-white'
-                      : 'text-navy-text hover:bg-navy-raised hover:text-white'
-                  }`
-                }
-              >
-                <span className="truncate">{list.name}</span>
-                <span className="tabular-nums">
-                  {list.items.filter((item) => !item.done).length}
-                  <span className="sr-only"> open</span>
-                </span>
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="flex items-center gap-2 border-t border-navy-line p-3 pl-6">
-        <span className="min-w-0 flex-1 truncate text-sm text-navy-text" title={user?.email}>
-          {user?.email}
-        </span>
-        <button
-          type="button"
-          onClick={logout.run}
-          disabled={logout.busy}
-          aria-label="Log out"
-          title="Log out"
-          className="grid size-10 place-items-center rounded-lg text-navy-text hover:bg-navy-raised hover:text-white disabled:opacity-50"
-        >
-          <LogOut className="size-[18px]" aria-hidden />
-        </button>
-      </div>
-    </aside>
+      </aside>
+      {accountOpen && <AccountDialog onClose={() => setAccountOpen(false)} />}
+    </>
   )
 }
 
@@ -160,6 +186,7 @@ function AccountDialog({ onClose }: { onClose: () => void }) {
     <Dialog title="Account" onClose={onClose} busy={logout.busy}>
       <p className="text-sm text-muted">Logged in as</p>
       <p className="font-semibold wrap-anywhere">{user?.email}</p>
+      <ThemePicker />
       <Button
         variant="secondary"
         icon={LogOut}
@@ -180,35 +207,37 @@ function MobileTopBar() {
     'relative grid size-11 place-items-center rounded-lg text-navy-text hover:text-white aria-[current=page]:text-cyan'
 
   return (
-    <header className="on-navy sticky top-0 z-20 flex h-14 items-center justify-between bg-navy pr-2 pl-4 lg:hidden">
-      <Link to="/" className="rounded-md">
-        <Logo />
-      </Link>
-      <div className="flex">
-        <NavLink to="/reminders" aria-label="Reminders" className={iconClass}>
-          <AlarmClock className="size-5" aria-hidden />
-        </NavLink>
-        <NavLink
-          to="/notifications"
-          aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
-          className={iconClass}
-        >
-          <Bell className="size-5" aria-hidden />
-          {unread > 0 && (
-            <span className="absolute top-2 right-2 size-2.5 rounded-full border-2 border-navy bg-cyan" />
-          )}
-        </NavLink>
-        <button
-          type="button"
-          aria-label="Account"
-          onClick={() => setAccountOpen(true)}
-          className={iconClass}
-        >
-          <CircleUserRound className="size-5" aria-hidden />
-        </button>
-      </div>
+    <>
+      <header className="on-navy sticky top-0 z-20 flex h-14 items-center justify-between bg-navy pr-2 pl-4 lg:hidden">
+        <Link to="/" className="rounded-md">
+          <Logo />
+        </Link>
+        <div className="flex">
+          <NavLink to="/reminders" aria-label="Reminders" className={iconClass}>
+            <AlarmClock className="size-5" aria-hidden />
+          </NavLink>
+          <NavLink
+            to="/notifications"
+            aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+            className={iconClass}
+          >
+            <Bell className="size-5" aria-hidden />
+            {unread > 0 && (
+              <span className="absolute top-2 right-2 size-2.5 rounded-full border-2 border-navy bg-cyan" />
+            )}
+          </NavLink>
+          <button
+            type="button"
+            aria-label="Account"
+            onClick={() => setAccountOpen(true)}
+            className={iconClass}
+          >
+            <CircleUserRound className="size-5" aria-hidden />
+          </button>
+        </div>
+      </header>
       {accountOpen && <AccountDialog onClose={() => setAccountOpen(false)} />}
-    </header>
+    </>
   )
 }
 
@@ -217,7 +246,7 @@ function TabLink({ to, label, icon: Icon }: Destination) {
     <NavLink
       to={to}
       end={to === '/'}
-      className="flex min-h-15 flex-col items-center justify-center gap-1 text-xs font-medium text-muted aria-[current=page]:text-blue-strong"
+      className="flex min-h-15 flex-col items-center justify-center gap-1 text-xs font-medium text-muted aria-[current=page]:text-link"
     >
       <Icon className="size-5" aria-hidden />
       {label}

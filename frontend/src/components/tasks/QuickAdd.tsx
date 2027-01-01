@@ -21,7 +21,7 @@ export function QuickAdd({ listId }: { listId?: number }) {
   if (lists.length === 0) {
     return (
       <Button icon={Plus} onClick={() => newTask()}>
-        Add your first task
+        New task
       </Button>
     )
   }

@@ -23,7 +23,7 @@ interface EmptyStateProps {
 export function EmptyState({ icon: Icon, title, message, children }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center px-6 py-10 text-center">
-      <span className="mb-4 grid size-12 place-items-center rounded-xl bg-blue-soft text-blue">
+      <span className="mb-4 grid size-12 place-items-center rounded-xl bg-blue-soft text-link">
         <Icon className="size-6" aria-hidden />
       </span>
       <h3 className="font-semibold">{title}</h3>

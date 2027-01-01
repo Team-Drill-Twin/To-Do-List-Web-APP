@@ -1,4 +1,4 @@
-import { AlarmClock, Info, Plus, Trash2 } from 'lucide-react'
+import { AlarmClock, AlarmClockOff, Info, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Button, IconButton } from '../../components/common/Button'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
@@ -16,8 +16,8 @@ function statusLabel(reminder: Reminder, now: Date): { text: string; tone: strin
   if (reminder.status === 'sent') return { text: 'Delivered', tone: 'bg-done-soft text-done' }
   if (reminder.status === 'cancelled') return { text: 'Cancelled', tone: 'bg-canvas text-muted' }
   return parseUtc(reminder.remind_at) <= now
-    ? { text: 'Waiting for the server', tone: 'bg-medium-soft text-medium' }
-    : { text: 'Scheduled', tone: 'bg-blue-soft text-blue-strong' }
+    ? { text: 'Due now', tone: 'bg-medium-soft text-medium' }
+    : { text: 'Scheduled', tone: 'bg-blue-soft text-link' }
 }
 
 interface SectionProps {
@@ -25,10 +25,10 @@ interface SectionProps {
   reminders: Reminder[]
   taskNames: Map<number, string>
   now: Date
-  onDelete?: (reminder: Reminder) => void
+  onCancel?: (reminder: Reminder) => void
 }
 
-function ReminderSection({ title, reminders, taskNames, now, onDelete }: SectionProps) {
+function ReminderSection({ title, reminders, taskNames, now, onCancel }: SectionProps) {
   if (reminders.length === 0) return null
   return (
     <section>
@@ -42,7 +42,7 @@ function ReminderSection({ title, reminders, taskNames, now, onDelete }: Section
               <li
                 key={reminder.reminder_id}
                 className={`flex min-h-18 items-center gap-3 border-b border-line py-3 pl-4 last:border-0 sm:pl-5 ${
-                  onDelete ? 'pr-2' : 'pr-4 sm:pr-5'
+                  onCancel ? 'pr-2' : 'pr-4 sm:pr-5'
                 }`}
               >
                 <div className="min-w-0 flex-1">
@@ -62,12 +62,13 @@ function ReminderSection({ title, reminders, taskNames, now, onDelete }: Section
                 >
                   {status.text}
                 </span>
-                {onDelete && (
+                {onCancel && (
                   <IconButton
-                    icon={Trash2}
-                    label="Delete reminder"
+                    icon={AlarmClockOff}
+                    label={`Cancel reminder for ${taskNames.get(reminder.task_id) ?? 'task'}`}
+                    title="Cancel reminder"
                     danger
-                    onClick={() => onDelete(reminder)}
+                    onClick={() => onCancel(reminder)}
                   />
                 )}
               </li>
@@ -86,7 +87,7 @@ export function RemindersPage() {
   const { newTask } = useComposer()
   const cancelReminder = useCancelReminder()
   const [creating, setCreating] = useState(false)
-  const [deleting, setDeleting] = useState<Reminder | null>(null)
+  const [cancelling, setCancelling] = useState<Reminder | null>(null)
 
   const taskNames = new Map(tasks?.map((task) => [task.task_id, task.description]))
   const hasOpenTask = tasks?.some((task) => !task.is_completed) ?? false
@@ -102,10 +103,10 @@ export function RemindersPage() {
       </PageHeader>
 
       <p className="mb-6 flex gap-2.5 rounded-xl bg-blue-soft px-4 py-3 text-sm leading-relaxed">
-        <Info className="mt-0.5 size-4 shrink-0 text-blue-strong" aria-hidden />
+        <Info className="mt-0.5 size-4 shrink-0 text-link" aria-hidden />
         <span>
-          Reminders show up under Notifications here in the app, once the server’s scheduled job has
-          processed them. There are no emails, sounds or push alerts.
+          Reminders show up under Notifications here in the app, within a couple of minutes of the
+          time you set. There are no emails, sounds or push alerts.
         </span>
       </p>
 
@@ -144,23 +145,23 @@ export function RemindersPage() {
             reminders={pending}
             taskNames={taskNames}
             now={now}
-            onDelete={setDeleting}
+            onCancel={setCancelling}
           />
           <ReminderSection title="History" reminders={past} taskNames={taskNames} now={now} />
         </div>
       )}
 
       {creating && <ReminderDialog onClose={() => setCreating(false)} />}
-      {deleting && (
+      {cancelling && (
         <ConfirmDialog
-          title="Delete this reminder?"
-          message={`You won’t be reminded about “${taskNames.get(deleting.task_id) ?? 'this task'}”. It stays under History as cancelled, and the task itself isn’t affected.`}
-          action="Delete reminder"
+          title="Cancel this reminder?"
+          message={`You won’t be reminded about “${taskNames.get(cancelling.task_id) ?? 'this task'}”. It stays under History, and the task itself isn’t affected.`}
+          action="Cancel reminder"
           cancelLabel="Keep reminder"
-          successMessage="Reminder deleted"
+          successMessage="Reminder cancelled"
           mutation={cancelReminder}
-          id={deleting.reminder_id}
-          onClose={() => setDeleting(null)}
+          id={cancelling.reminder_id}
+          onClose={() => setCancelling(null)}
         />
       )}
     </>

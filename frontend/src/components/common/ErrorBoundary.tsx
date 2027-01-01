@@ -16,7 +16,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
         <div>
           <h1 className="font-display text-4xl font-semibold">This page stopped working</h1>
           <p className="mt-2 mb-6 text-muted">Your saved lists and tasks aren’t affected.</p>
-          <Button onClick={() => window.location.assign('/')}>Reload Drill Twin</Button>
+          <Button onClick={() => window.location.assign('/')}>Reload To-Do List</Button>
         </div>
       </main>
     )

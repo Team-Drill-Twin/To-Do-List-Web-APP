@@ -11,7 +11,7 @@ export function NotFoundPage() {
         title="There’s no page here"
         message="The address may be mistyped, or the page has moved."
       >
-        <Link to="/" className="font-semibold text-blue-strong underline underline-offset-4">
+        <Link to="/" className="font-semibold text-link underline underline-offset-4">
           Go to the dashboard
         </Link>
       </EmptyState>

@@ -47,7 +47,7 @@ export function errorMessage(error: unknown): string {
   }
   const { status, data } = error.response
   if (status >= 500) return 'The server had a problem. Try again in a moment.'
-  if (status === 401) return 'Your session has ended. Log in again.'
+  if (status === 401) return 'Your session ended. Log in to carry on.'
   // Validation failures carry field internals; only the plain message is for users.
   const message = (data as { error?: unknown } | undefined)?.error
   return typeof message === 'string' && message ? message : 'That request didn’t work. Try again.'

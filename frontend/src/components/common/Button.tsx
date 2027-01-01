@@ -5,7 +5,7 @@ const VARIANTS = {
   primary: 'bg-blue text-white hover:bg-blue-strong',
   secondary: 'border border-line bg-panel text-ink hover:border-field',
   ghost: 'text-muted hover:bg-blue-soft hover:text-ink',
-  danger: 'bg-high text-white hover:bg-[#a81a3b]',
+  danger: 'bg-danger text-white hover:bg-danger-strong',
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -55,7 +55,7 @@ export function IconButton({ icon: Icon, label, danger, className = '', ...rest 
       aria-label={label}
       title={label}
       className={`grid size-11 shrink-0 place-items-center rounded-lg text-muted transition-colors disabled:opacity-40 lg:size-9 ${
-        danger ? 'hover:bg-high-soft hover:text-high' : 'hover:bg-blue-soft hover:text-blue-strong'
+        danger ? 'hover:bg-high-soft hover:text-high' : 'hover:bg-blue-soft hover:text-link'
       } ${className}`}
       {...rest}
     >

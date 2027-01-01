@@ -3,7 +3,7 @@ import type { Task } from '../../types'
 import { PRIORITIES } from '../../utils/tasks'
 import { PriorityMark } from '../tasks/PriorityMark'
 
-const BAR = { low: 'bg-low', medium: 'bg-[#e0902a]', high: 'bg-high' }
+const BAR = { low: 'bg-low', medium: 'bg-medium', high: 'bg-high' }
 
 export function PriorityBreakdown({ tasks }: { tasks: Task[] }) {
   const open = tasks.filter((task) => !task.is_completed)

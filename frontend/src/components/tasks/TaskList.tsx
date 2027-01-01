@@ -4,6 +4,7 @@ import { useDeleteTask } from '../../hooks/useTasks'
 import type { Task } from '../../types'
 import { ConfirmDialog } from '../common/ConfirmDialog'
 import { ReminderDialog } from '../reminders/ReminderDialog'
+import { SortableTasks } from './SortableTasks'
 import { TaskDialog } from './TaskDialog'
 import { TaskRow, type TaskAction } from './TaskRow'
 
@@ -11,29 +12,36 @@ interface TaskListProps {
   tasks: Task[]
   now: Date
   showList?: boolean
+  /** Makes open tasks draggable. Called with the moved task and the one it was dropped on. */
+  onMove?: (taskId: number, overId: number) => void
 }
 
 /** Renders tasks along with the dialogs their row actions open. */
-export function TaskList({ tasks, now, showList = true }: TaskListProps) {
+export function TaskList({ tasks, now, showList = true, onMove }: TaskListProps) {
   const { data: lists } = useLists()
   const deleteTask = useDeleteTask()
   const [open, setOpen] = useState<{ action: TaskAction; task: Task } | null>(null)
   const close = () => setOpen(null)
+  const openDialog = (action: TaskAction, task: Task) => setOpen({ action, task })
   const listNames = new Map(lists?.map((list) => [list.id, list.name]))
 
   return (
     <>
-      <ul>
-        {tasks.map((task) => (
-          <TaskRow
-            key={task.task_id}
-            task={task}
-            now={now}
-            listName={showList ? listNames.get(task.list_id) : undefined}
-            onAction={(action, target) => setOpen({ action, task: target })}
-          />
-        ))}
-      </ul>
+      {onMove ? (
+        <SortableTasks tasks={tasks} now={now} onAction={openDialog} onMove={onMove} />
+      ) : (
+        <ul>
+          {tasks.map((task) => (
+            <TaskRow
+              key={task.task_id}
+              task={task}
+              now={now}
+              listName={showList ? listNames.get(task.list_id) : undefined}
+              onAction={openDialog}
+            />
+          ))}
+        </ul>
+      )}
       {open?.action === 'edit' && (
         <TaskDialog
           task={open.task}

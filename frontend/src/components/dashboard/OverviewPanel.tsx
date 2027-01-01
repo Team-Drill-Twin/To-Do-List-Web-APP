@@ -12,7 +12,7 @@ function greeting(now: Date): string {
 
 function summary({ total, open, overdue, dueToday }: TaskStats): string {
   if (total === 0) return 'Nothing on your plate yet. Add a task to get going.'
-  if (open === 0) return 'Every task is done. Enjoy it, or line up the next one.'
+  if (open === 0) return 'Every task is completed. Enjoy it, or line up the next one.'
   if (overdue > 0) {
     return `${overdue} ${overdue === 1 ? 'task is' : 'tasks are'} overdue. Start there.`
   }
@@ -40,7 +40,7 @@ function Ring({ radius, percent, className }: { radius: number; percent: number;
 }
 
 /** Outer ring: everything. Inner ring: only what is due today. */
-function TwinRings({ overall, today }: { overall: number; today: number }) {
+function ProgressRings({ overall, today }: { overall: number; today: number }) {
   return (
     <svg
       viewBox="-50 -50 100 100"
@@ -78,7 +78,7 @@ export function OverviewPanel({ user, tasks, now }: { user: User; tasks: Task[];
   ]
 
   return (
-    <section className="on-navy rounded-2xl bg-linear-to-br from-navy to-[#18265c] p-5 text-white sm:p-8">
+    <section className="on-navy rounded-2xl bg-linear-to-br from-navy to-navy-raised p-5 text-white sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-sm text-navy-text">
@@ -90,18 +90,18 @@ export function OverviewPanel({ user, tasks, now }: { user: User; tasks: Task[];
           <p className="mt-3 text-navy-text sm:text-lg">{summary(stats)}</p>
         </div>
         <div className="flex items-center gap-5">
-          <TwinRings overall={stats.percent} today={today.percent} />
+          <ProgressRings overall={stats.percent} today={today.percent} />
           <dl className="space-y-3 text-sm">
             <div className="border-l-4 border-blue pl-3">
               <dt className="text-navy-text">All tasks</dt>
               <dd className="font-semibold tabular-nums">
-                {stats.done} of {stats.total} done
+                {stats.done} of {stats.total} completed
               </dd>
             </div>
             <div className="border-l-4 border-cyan pl-3">
               <dt className="text-navy-text">Due today</dt>
               <dd className="font-semibold tabular-nums">
-                {today.total ? `${today.done} of ${today.total} done` : 'Nothing due'}
+                {today.total ? `${today.done} of ${today.total} completed` : 'Nothing due'}
               </dd>
             </div>
           </dl>
@@ -117,7 +117,7 @@ export function OverviewPanel({ user, tasks, now }: { user: User; tasks: Task[];
               <span className="text-sm text-navy-text">{label}</span>
               <span
                 className={`font-display text-3xl font-semibold tabular-nums ${
-                  label === 'Overdue' && value > 0 ? 'text-[#ff9bb0]' : ''
+                  label === 'Overdue' && value > 0 ? 'text-navy-alert' : ''
                 }`}
               >
                 {value}

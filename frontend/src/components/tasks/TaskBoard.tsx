@@ -1,9 +1,11 @@
 import { ListChecks, Search, SearchX } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import { useNow } from '../../hooks/useNow'
+import { useTaskOrder } from '../../hooks/useTaskOrder'
 import { useTasks } from '../../hooks/useTasks'
 import {
   filterTasks,
+  moveTask,
   PRIORITIES,
   PRIORITY_LABEL,
   taskStats,
@@ -33,17 +35,21 @@ const SORTS: { value: SortKey; label: string }[] = [
   { value: 'name', label: 'Name' },
 ]
 
+// Dragging only makes sense within one list, so only list pages offer it.
+const LIST_SORTS: typeof SORTS = [{ value: 'manual', label: 'My order' }, ...SORTS]
+
 const pick = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
   allowed.includes(value as T) ? (value as T) : fallback
 
 /** Filters live in the address bar so they survive a refresh and the back button. */
-function useTaskFilters() {
+function useTaskFilters(sorts: typeof SORTS) {
+  const defaultSort = sorts[0].value
   const [params, setParams] = useSearchParams()
   const filters: TaskFilters = {
     search: params.get('q') ?? '',
     status: pick(params.get('status'), STATUSES.map((s) => s.value), 'all'),
     priority: pick(params.get('priority'), [...PRIORITIES, 'any'], 'any'),
-    sort: pick(params.get('sort'), SORTS.map((s) => s.value), 'newest'),
+    sort: pick(params.get('sort'), sorts.map((s) => s.value), defaultSort),
   }
   function setFilter(key: 'q' | 'status' | 'priority' | 'sort', value: string, fallback: string) {
     setParams(
@@ -56,13 +62,15 @@ function useTaskFilters() {
       { replace: true },
     )
   }
-  return { filters, setFilter, clear: () => setParams({}, { replace: true }) }
+  return { filters, defaultSort, setFilter, clear: () => setParams({}, { replace: true }) }
 }
 
 export function TaskBoard({ listId }: { listId?: number }) {
   const now = useNow()
   const { data: tasks, error, isPending, refetch } = useTasks(listId)
-  const { filters, setFilter, clear } = useTaskFilters()
+  const sorts = listId === undefined ? SORTS : LIST_SORTS
+  const { filters, defaultSort, setFilter, clear } = useTaskFilters(sorts)
+  const [order, saveOrder] = useTaskOrder(listId)
 
   if (isPending) return <Skeleton rows={6} />
   if (!tasks) {
@@ -73,7 +81,7 @@ export function TaskBoard({ listId }: { listId?: number }) {
     )
   }
 
-  const visible = filterTasks(tasks, filters, now)
+  const visible = filterTasks(tasks, filters, now, order)
   const stats = taskStats(tasks, now)
   const counts: Record<StatusFilter, number> = {
     all: stats.total,
@@ -94,7 +102,7 @@ export function TaskBoard({ listId }: { listId?: number }) {
                 type="button"
                 aria-pressed={filters.status === value}
                 onClick={() => setFilter('status', value, 'all')}
-                className="min-h-10 shrink-0 rounded-lg px-2.5 text-sm font-medium text-muted hover:text-ink sm:px-3 aria-pressed:bg-navy aria-pressed:text-white"
+                className="min-h-10 shrink-0 rounded-lg px-2.5 text-sm font-medium text-muted hover:text-ink sm:px-3 aria-pressed:bg-blue aria-pressed:text-white"
               >
                 {label} <span className="tabular-nums opacity-75">{counts[value]}</span>
               </button>
@@ -131,10 +139,10 @@ export function TaskBoard({ listId }: { listId?: number }) {
             <select
               aria-label="Sort by"
               value={filters.sort}
-              onChange={(event) => setFilter('sort', event.target.value, 'newest')}
+              onChange={(event) => setFilter('sort', event.target.value, defaultSort)}
               className={inputClass}
             >
-              {SORTS.map(({ value, label }) => (
+              {sorts.map(({ value, label }) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
@@ -144,7 +152,16 @@ export function TaskBoard({ listId }: { listId?: number }) {
         </div>
 
         {visible.length > 0 ? (
-          <TaskList tasks={visible} now={now} showList={listId === undefined} />
+          <TaskList
+            tasks={visible}
+            now={now}
+            showList={listId === undefined}
+            onMove={
+              filters.sort === 'manual'
+                ? (taskId, overId) => saveOrder(moveTask(tasks, order, taskId, overId))
+                : undefined
+            }
+          />
         ) : tasks.length === 0 ? (
           <EmptyState
             icon={ListChecks}

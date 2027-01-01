@@ -31,7 +31,7 @@ export function ListPage() {
           title="This list isn’t in your account"
           message="It may have been deleted, or the link may belong to someone else."
         >
-          <Link to="/lists" className="font-semibold text-blue-strong underline underline-offset-4">
+          <Link to="/lists" className="font-semibold text-link underline underline-offset-4">
             See your lists
           </Link>
         </EmptyState>

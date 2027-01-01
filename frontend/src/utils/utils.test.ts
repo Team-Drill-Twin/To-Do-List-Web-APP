@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Task } from '../types'
 import { dayOffset, duePreset, formatDay, fromInputValue, parseUtc, toInputValue } from './dates'
-import { filterTasks, isOverdue, scheduledTasks, taskStats, type TaskFilters } from './tasks'
+import { filterTasks, isOverdue, moveTask, scheduledTasks, taskStats, type TaskFilters } from './tasks'
 import { validateEmail, validateNewPassword, validateText } from './validation'
 
 const now = new Date(2027, 0, 13, 12, 0)
@@ -70,6 +70,19 @@ describe('tasks', () => {
   it('sorts and keeps completed tasks last', () => {
     expect(ids(filterTasks(tasks, { ...filters, sort: 'due' }, now))).toEqual([2, 4, 1, 3])
     expect(ids(filterTasks(tasks, { ...filters, sort: 'priority' }, now))).toEqual([2, 4, 1, 3])
+  })
+
+  it('follows a saved order, with newer tasks first and completed ones last', () => {
+    const manual: TaskFilters = { ...filters, sort: 'manual' }
+    expect(ids(filterTasks(tasks, manual, now, []))).toEqual([4, 2, 1, 3])
+    expect(ids(filterTasks(tasks, manual, now, [1, 2]))).toEqual([4, 1, 2, 3])
+  })
+
+  it('moves a task to the place of the one it was dropped on', () => {
+    expect(moveTask(tasks, [], 1, 4)).toEqual([1, 4, 2])
+    expect(moveTask(tasks, [1, 4, 2], 1, 2)).toEqual([4, 2, 1])
+    // Dropping on a completed or missing task changes nothing.
+    expect(moveTask(tasks, [1, 4, 2], 1, 3)).toEqual([1, 4, 2])
   })
 
   it('summarises progress', () => {

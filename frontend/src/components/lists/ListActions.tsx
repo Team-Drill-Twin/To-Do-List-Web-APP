@@ -16,10 +16,16 @@ export function ListActions({ list, onDeleted }: { list: TaskList; onDeleted?: (
 
   return (
     <>
-      <IconButton icon={Pencil} label={`Rename ${list.name}`} onClick={() => setOpen('rename')} />
+      <IconButton
+        icon={Pencil}
+        label={`Rename ${list.name}`}
+        title="Rename list"
+        onClick={() => setOpen('rename')}
+      />
       <IconButton
         icon={Trash2}
         label={`Delete ${list.name}`}
+        title="Delete list"
         danger
         onClick={() => setOpen('delete')}
       />
