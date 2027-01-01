@@ -71,16 +71,14 @@ src/
 
 ## Deployment
 
-The frontend can be deployed in two ways:
+The normal Vercel setup keeps browser requests on the frontend's origin and forwards API requests through the server-side proxy:
 
-- **On its own address**, such as Vercel, with `VITE_API_BASE_URL` set to the backend's address. The backend has to list the frontend's address under `allow_origins` in `main.py`. Browsers that block third-party cookies will refuse the session cookie in this setup.
-- **On the backend's address**, with `/api/*` reaching FastAPI and `VITE_API_BASE_URL` left empty.
+1. Set the Vercel project's **Root Directory** to `frontend`.
+2. Set the server-side `API_BASE_URL` environment variable to the HTTPS origin of the backend API. Do not include credentials, a path, query, or fragment.
+3. Leave `VITE_API_BASE_URL` unset or empty. `vercel.json` rewrites `/api/*` requests to `/api/proxy`, which forwards the request and session cookies to the backend. Other application routes are rewritten to `index.html`.
+4. Configure the backend's trusted origin for the frontend deployment. Use `APP_ORIGINS` for explicit origins (including Preview deployments); `APP_ORIGIN` is supported as a legacy single-origin fallback when `APP_ORIGINS` is unset. See the root README for the Preview configuration example.
 
-For Vercel, set the project's **Root Directory** to `frontend`. The included `vercel.json` sets the build command to `npm run build`, the output directory to `dist`, and rewrites application routes to `index.html` so React Router paths work on refresh. It does not forward `/api` requests.
-
-Set `VITE_API_BASE_URL` in the Vercel project's environment variables. Vite embeds `VITE_` variables in the public bundle, so it must never contain a password, secret key or private credential.
-
-On the backend, set `APP_ENV=production` and `APP_ORIGIN` to the public frontend address, without a trailing slash. Writes from any other address are refused.
+`VITE_API_BASE_URL` is only needed for the optional direct-backend setup, where the browser calls the backend at a separate address. In that arrangement, the backend must allow the frontend origin, and browsers that block third-party cookies may refuse the session cookie. `VITE_` values are included in the public frontend bundle, so never put a password, secret key, or private credential in them.
 
 ## Known limitations
 

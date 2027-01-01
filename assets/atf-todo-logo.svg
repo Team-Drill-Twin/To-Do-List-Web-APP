@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="184" viewBox="0 0 720 184" role="img" aria-labelledby="title description">
+  <title id="title">ATF To-Do List</title>
+  <desc id="description">A mint checkmark inside a rounded task card, beside the ATF To-Do List name.</desc>
+  <rect x="8" y="8" width="168" height="168" rx="38" fill="#14233b"/>
+  <rect x="42" y="42" width="100" height="100" rx="19" fill="#1d3453" stroke="#385273" stroke-width="2"/>
+  <path d="m63 93 17 17 42-46" fill="none" stroke="#7ee0c3" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+  <circle cx="139" cy="48" r="13" fill="#f3bc64"/>
+  <text x="208" y="86" fill="#14233b" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="54" font-weight="750" letter-spacing="-2">ATF To-Do</text>
+  <text x="211" y="127" fill="#51627a" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="550" letter-spacing="2">MAKE ROOM FOR WHAT MATTERS</text>
+</svg>
