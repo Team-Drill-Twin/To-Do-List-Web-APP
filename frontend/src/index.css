@@ -1,0 +1,120 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Schibsted Grotesk Variable', sans-serif;
+
+  --color-navy: #0b1430;
+  --color-navy-raised: #15204a;
+  --color-navy-line: #2a3767;
+  --color-navy-text: #b4bfe0;
+  --color-navy-alert: #ff9bb0;
+
+  --color-canvas: #f2f4fb;
+  --color-panel: #ffffff;
+  --color-line: #dde2f0;
+  --color-field: #8791b3;
+  --color-ink: #121a36;
+  --color-muted: #59638a;
+
+  --color-blue: #2f5bff;
+  --color-blue-strong: #1f45d6;
+  --color-blue-light: #6b8fff;
+  --color-blue-soft: #e8edff;
+  --color-link: #1f45d6;
+  --color-cyan: #38c6f4;
+
+  --color-danger: #c8234a;
+  --color-danger-strong: #a81a3b;
+  --color-high: #c8234a;
+  --color-high-soft: #fdebef;
+  --color-medium: #a85a05;
+  --color-medium-soft: #fdf2e1;
+  --color-low: #37688a;
+  --color-low-soft: #e6f0f7;
+  --color-done: #0a7a60;
+  --color-done-soft: #e1f5ee;
+
+  --shadow-panel: 0 1px 2px rgb(18 26 54 / 0.05);
+  --shadow-float: 0 18px 48px -12px rgb(11 20 48 / 0.35);
+
+  --animate-rise: rise 180ms ease-out;
+  --animate-check: check 240ms ease-out;
+}
+
+/* The navy surfaces are the same in both themes; everything else changes here. */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-canvas: #0d1328;
+  --color-panel: #161e3b;
+  --color-line: #2a3459;
+  --color-field: #6c78a3;
+  --color-ink: #e8ecfa;
+  --color-muted: #a3aed0;
+
+  --color-blue-soft: #1f2d63;
+  --color-link: #9db3ff;
+
+  --color-high: #ff8fa6;
+  --color-high-soft: #45182b;
+  --color-medium: #f5b860;
+  --color-medium-soft: #3d2c14;
+  --color-low: #8fc3e3;
+  --color-low-soft: #173349;
+  --color-done: #4fd1ab;
+  --color-done-soft: #113a35;
+
+  --shadow-panel: none;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes check {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-canvas font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+
+  .on-navy :focus-visible {
+    outline-color: var(--color-cyan);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
